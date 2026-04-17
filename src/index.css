@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply box-border;
+}
+
+html {
+  @apply scroll-smooth;
+}
+
+body {
+  @apply bg-dark-950 text-gray-200 font-sans;
+  color-scheme: dark;
+}
+
+/* Tailwind doesn't reset these by default */
+button, select {
+  text-transform: none;
+}
+
+input::placeholder {
+  opacity: 1;
+}

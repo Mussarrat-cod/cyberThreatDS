@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Frontend service
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cids-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_BASE_URL=http://backend:8000/api
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - cids-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Backend service with XGBoost model
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cids-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models/cids_xgboost_model.pkl
+      - SCALER_PATH=/app/models/scaler.pkl
+    volumes:
+      - ./backend/models:/app/models
+    networks:
+      - cids-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  cids-network:
+    driver: bridge
+
